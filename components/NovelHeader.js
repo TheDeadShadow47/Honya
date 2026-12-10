@@ -1,11 +1,13 @@
 import { memo } from 'react';
-import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../hooks/useAppTheme';
 import { useI18n } from '../hooks/useI18n';
 import { alpha, isThemeDark, RADIUS, TOUCH } from '../theme/theme';
 import Ripple from './Ripple';
+import { getPluginImageHeaders } from '../lib/pluginEngine';
 
 function Action({ icon, label, active, refreshing, onPress }) {
   const theme = useAppTheme();
@@ -37,6 +39,7 @@ function NovelHeader({
   onBack,
   onToggleLibrary,
   onMigrate,
+  onOpenBrowser,
   onRefresh,
   refreshing,
   resumeChapter,
@@ -51,6 +54,8 @@ function NovelHeader({
   const theme = useAppTheme();
   const { t } = useI18n();
   const genres = Array.isArray(novel.genres) ? novel.genres.filter(Boolean) : [];
+  const imageHeaders = getPluginImageHeaders(novel?.pluginId);
+  const imageSource = imageHeaders && Object.keys(imageHeaders).length ? { uri: novel.cover, headers: imageHeaders } : novel.cover;
 
   const statusMap = {
     publishing: t('novel.status.publishing'),
@@ -65,7 +70,7 @@ function NovelHeader({
     <View>
       <View style={styles.hero}>
         {novel.cover ? (
-          <Image source={{ uri: novel.cover }} style={StyleSheet.absoluteFill} blurRadius={14} />
+          <Image source={imageSource} style={StyleSheet.absoluteFill} blurRadius={14} />
         ) : (
           <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.surface2 }]} />
         )}
@@ -83,7 +88,7 @@ function NovelHeader({
 
           <View style={{ flexDirection: 'row', marginTop: 4 }}>
             <View style={[styles.cover, { backgroundColor: theme.surface2 }]}>
-              {novel.cover ? <Image source={{ uri: novel.cover }} style={{ width: '100%', height: '100%' }} /> : null}
+              {novel.cover ? <Image source={imageSource} style={{ width: '100%', height: '100%' }} /> : null}
             </View>
             <View style={{ flex: 1, marginLeft: 16, justifyContent: 'flex-end', paddingBottom: 4 }}>
               <Text numberOfLines={3} style={{ color: theme.text, fontSize: 21, fontWeight: '800', lineHeight: 27 }}>
@@ -116,6 +121,7 @@ function NovelHeader({
           onPress={onToggleLibrary}
         />
         <Action icon="git-compare-outline" label={t('novel.migrate')} onPress={onMigrate} />
+        <Action icon="globe-outline" label={t('novel.openInBrowser')} onPress={onOpenBrowser} />
         <Action icon="refresh-outline" label={t('novel.refresh')} onPress={onRefresh} refreshing={refreshing} />
       </View>
 

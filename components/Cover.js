@@ -1,13 +1,15 @@
 import { memo, useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { useAppTheme } from '../hooks/useAppTheme';
 import { RADIUS } from '../theme/theme';
 
-/** `fadeDuration={0}` avoids the default Android cross-fade, a big source of jank when cells recycle. */
-const Cover = memo(function Cover({ uri, width, height, radius = RADIUS.md, title, style }) {
+/** expo-image matches LNReader's image pipeline and handles webp/remote covers more reliably on Android than RN core Image. */
+const Cover = memo(function Cover({ uri, width, height, radius = RADIUS.md, title, style, headers }) {
   const theme = useAppTheme();
   const [failedUri, setFailedUri] = useState(null); // keyed by URI so a regenerated or replaced cover gets a fresh try
   const showImage = !!uri && failedUri !== uri;
+  const source = headers && Object.keys(headers).length ? { uri, headers } : uri;
 
   return (
     <View
@@ -18,10 +20,12 @@ const Cover = memo(function Cover({ uri, width, height, radius = RADIUS.md, titl
     >
       {showImage ? (
         <Image
-          source={{ uri }}
+          source={source}
           style={StyleSheet.absoluteFill}
-          resizeMode="cover"
-          fadeDuration={0}
+          contentFit="cover"
+          transition={0}
+          cachePolicy="memory-disk"
+          recyclingKey={uri}
           onError={() => setFailedUri(uri)}
         />
       ) : (

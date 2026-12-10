@@ -19,6 +19,7 @@ import Toast from '../components/Toast';
 import WhatsNew from '../components/WhatsNew';
 import NotificationPermissionPrompt from '../components/NotificationPermissionPrompt';
 import StarterGuide from '../components/StarterGuide';
+import HiddenWebViewHost from '../components/HiddenWebViewHost';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -116,6 +117,7 @@ export default function RootLayout() {
             <Stack.Screen name="settings/backup" options={{ title: t('settingsBackup.title') }} />
             <Stack.Screen name="settings/update" options={{ title: t('update.title') }} />
             <Stack.Screen name="settings/about" options={{ title: t('settingsAbout.title') }} />
+            <Stack.Screen name="browser" options={{ title: t('browser.title') }} />
           </Stack>
         )}
         {ready ? <Toast /> : null}
@@ -125,6 +127,7 @@ export default function RootLayout() {
             StarterGuide (or vice versa) on a fresh install. */}
         {ready && readyForNotifPrompt && showStarterGuide === true ? <StarterGuide /> : null}
         {ready && readyForNotifPrompt && showStarterGuide === false ? <NotificationPermissionPrompt /> : null}
+        <HiddenWebViewHost />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
