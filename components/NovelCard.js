@@ -8,6 +8,7 @@ import { useAppTheme } from '../hooks/useAppTheme';
 import { alpha, RADIUS } from '../theme/theme';
 import Ripple from './Ripple';
 import Cover from './Cover';
+import { getPluginImageHeaders } from '../lib/pluginEngine';
 
 const NovelCard = memo(function NovelCard({ novel, width }) {
   const theme = useAppTheme();
@@ -18,6 +19,7 @@ const NovelCard = memo(function NovelCard({ novel, width }) {
   const total = novel.totalChapters || 0;
   const progress = isDoc ? Math.min(novel.docProgress || 0, 1) : total ? Math.min(novel.readChapters / total, 1) : 0;
   const finished = isDoc ? progress >= 0.999 : total > 0 && novel.unread === 0;
+  const imageHeaders = !isDoc ? getPluginImageHeaders(novel.pluginId) : undefined;
 
   const open = () =>
     router.push(isDoc ? `/document/${encodeNavParam(novel.id)}` : `/novel/${encodeNavParam(novel.id)}`);
@@ -32,7 +34,7 @@ const NovelCard = memo(function NovelCard({ novel, width }) {
       <Ripple onPress={open} onLongPress={isDoc ? confirmRemove : undefined}>
         <View>
           <View style={styles.coverWrap}>
-            <Cover uri={novel.cover} title={novel.title} radius={RADIUS.lg} style={styles.cover} />
+            <Cover uri={novel.cover} title={novel.title} radius={RADIUS.lg} style={styles.cover} headers={imageHeaders} />
 
             {isDoc ? (
               <View style={[styles.kind, { backgroundColor: '#000000b3' }]}>

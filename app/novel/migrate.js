@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Image, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useStore } from '../../store/useStore';
@@ -11,6 +11,8 @@ import * as db from '../../db/database';
 import { Button, EmptyState, SearchBar } from '../../components/MD3';
 import Ripple from '../../components/Ripple';
 import { RADIUS } from '../../theme/theme';
+import Cover from '../../components/Cover';
+import { getPluginImageHeaders } from '../../lib/pluginEngine';
 
 const DEBOUNCE_MS = 450;
 
@@ -150,13 +152,14 @@ export default function MigrateScreen() {
             return (
               <Ripple onPress={() => !migrating && onPick(item)} disabled={migrating}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingHorizontal: 16 }}>
-                  <View
-                    style={{ width: 42, height: 60, borderRadius: RADIUS.sm, overflow: 'hidden', backgroundColor: theme.surface2 }}
-                  >
-                    {item.cover ? (
-                      <Image source={{ uri: item.cover }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
-                    ) : null}
-                  </View>
+                  <Cover
+                    uri={item.cover}
+                    title={item.title}
+                    width={42}
+                    height={60}
+                    radius={RADIUS.sm}
+                    headers={getPluginImageHeaders(item.pluginId)}
+                  />
                   <View style={{ flex: 1, marginLeft: 12 }}>
                     <Text numberOfLines={2} style={{ color: theme.text, fontWeight: '700', fontSize: 14, lineHeight: 18 }}>
                       {item.title}

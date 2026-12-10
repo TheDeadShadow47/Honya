@@ -2,7 +2,7 @@
   "expo": {
     "name": "Honya",
     "slug": "Honya",
-    "version": "1.5.0",
+    "version": "1.5.1",
     "scheme": "honya",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
@@ -37,7 +37,8 @@
       "expo-background-task",
       "expo-font",
       "expo-sharing",
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": false

@@ -413,6 +413,22 @@ export default function NovelDetailsScreen() {
     () => router.push(`/novel/migrate?id=${encodeNavParam(novelId)}`),
     [router, novelId],
   );
+
+  const onOpenBrowser = useCallback(() => {
+    const pluginRecord = novel?.pluginId ? installedExtensions[novel.pluginId] : null;
+    const site = typeof pluginRecord?.site === 'string' ? pluginRecord.site.trim() : '';
+    const targetUrl = typeof novel?.path === 'string' && novel.path.trim() ? novel.path.trim() : site;
+    router.push({
+      pathname: '/browser',
+      params: {
+        source: 'novel',
+        pluginId: novel?.pluginId ?? '',
+        url: targetUrl,
+        origin: site,
+        title: novel?.title ?? t('browser.title'),
+      },
+    });
+  }, [novel?.pluginId, novel?.path, novel?.title, installedExtensions, router, t]);
   const onRefreshNovel = useCallback(async () => {
     if (refreshingRef.current || !novel) return;
     refreshingRef.current = true;
@@ -533,6 +549,7 @@ export default function NovelDetailsScreen() {
               onBack={onBack}
               onToggleLibrary={onToggleLibrary}
               onMigrate={onMigrate}
+              onOpenBrowser={onOpenBrowser}
               onRefresh={onRefreshNovel}
               refreshing={refreshing}
               resumeChapter={resumeChapter}

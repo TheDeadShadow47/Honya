@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Text, useWindowDimensions, View } from 'react-native';
 import { useLocalSearchParams, useRouter, useNavigation } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,6 +9,8 @@ import { loadPlugin, pluginApi } from '../../lib/pluginEngine';
 import { decodeNavParam } from '../../lib/navIds';
 import { upsertNovel } from '../../db/database';
 import { Button, Chip, EmptyState, Field } from '../../components/MD3';
+import Ripple from '../../components/Ripple';
+import { RADIUS } from '../../theme/theme';
 import NovelCard from '../../components/NovelCard';
 
 const GAP = 12;
@@ -41,9 +43,34 @@ export default function BrowsePluginScreen() {
     }
   }, [record]);
 
-  useEffect(() => {
-    navigation.setOptions({ title: record?.name ?? t('browse.title') });
-  }, [navigation, record?.name, t]);
+  const openBrowser = useCallback(() => {
+    const site = typeof record?.site === 'string' ? record.site.trim() : '';
+    router.push({
+      pathname: '/browser',
+      params: {
+        source: 'browse',
+        pluginId: id,
+        url: site,
+        origin: site,
+        title: record?.name ?? t('browser.title'),
+      },
+    });
+  }, [record?.site, record?.name, router, t, id]);
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      title: record?.name ?? t('browse.title'),
+      headerRight: () => (
+        <View style={{ borderRadius: RADIUS.pill, overflow: 'hidden' }}>
+          <Ripple onPress={openBrowser} borderless accessibilityLabel={t('browse.openBrowser')}>
+            <View style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="globe-outline" size={22} color={theme.text} />
+            </View>
+          </Ripple>
+        </View>
+      ),
+    });
+  }, [navigation, record?.name, t, openBrowser, theme.text]);
 
   const load = useCallback(
     async (nextPage, replace) => {
